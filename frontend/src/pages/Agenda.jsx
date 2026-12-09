@@ -49,6 +49,9 @@ export default function Agenda({ atividades, oportunidades }) {
         <section className="painel"><ConectarAgenda /></section>
       )}
       {agenda?.erro && <div className="erro">Não consegui ler o Google Calendar agora.</div>}
+      {agenda?.falhas?.length > 0 && (
+        <div className="erro">Não consegui ler a agenda de: {agenda.falhas.join(", ")}.</div>
+      )}
 
       <div className="agenda">
         <section className="painel calendario">
@@ -76,7 +79,9 @@ export default function Agenda({ atividades, oportunidades }) {
                   aria-label={`${data.getDate()}, ${eventos.length} compromissos, ${entregas.length} entregas`}>
                   <span className="numero-dia">{data.getDate()}</span>
                   <span className="marcas">
-                    {eventos.length > 0 && <span className="marca evento" />}
+                    {eventos.slice(0, 3).map((e, i) => (
+                      <span key={`e${i}`} className={`marca ${e.frente ? `tom-${e.frente.cor}` : "evento"}`} />
+                    ))}
                     {entregas.slice(0, 3).map((a) => <span key={a.id} className={`marca tom-${a.frente.cor}`} />)}
                     {inscricoes.length > 0 && <Sparkle size={9} className="brilho" />}
                   </span>
@@ -86,8 +91,8 @@ export default function Agenda({ atividades, oportunidades }) {
           </div>
 
           <div className="legenda">
-            <span><span className="marca evento" /> Google Calendar</span>
-            <span><span className="marca tom-lilac" /> Entrega (cor da frente)</span>
+            <span><span className="marca evento" /> Agenda principal</span>
+            <span><span className="marca tom-lilac" /> Evento ou entrega (cor da frente)</span>
             <span><Sparkle size={10} className="brilho" /> Fim de inscrição</span>
           </div>
         </section>
@@ -103,8 +108,12 @@ export default function Agenda({ atividades, oportunidades }) {
               <ul className="lista-eventos">
                 {dia.eventos.map((e, i) => (
                   <li key={i}>
+                    <span className={`bolinha ${e.frente ? `tom-${e.frente.cor}` : "evento"}`} />
                     <span className="hora">{e.dia_inteiro ? "Dia todo" : `${hora(e.inicio)}–${hora(e.fim)}`}</span>
-                    <span>{e.titulo}{e.local && <small> · {e.local}</small>}</span>
+                    <span className="titulo-evento">
+                      {e.titulo}
+                      {(e.frente || e.local) && <small> · {[e.frente?.nome, e.local].filter(Boolean).join(" · ")}</small>}
+                    </span>
                   </li>
                 ))}
               </ul>

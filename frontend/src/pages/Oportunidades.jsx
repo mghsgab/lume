@@ -1,12 +1,13 @@
 import { useState } from "react";
+import CategoriasModal from "../components/CategoriasModal.jsx";
 import Modal from "../components/Modal.jsx";
 import Sparkle from "../components/Sparkle.jsx";
-import { CATEGORIAS_OPORTUNIDADE, STATUS_OPORTUNIDADE, diasAte, textoPrazo } from "../labels.js";
+import { STATUS_OPORTUNIDADE, diasAte, textoPrazo } from "../labels.js";
 
-const VAZIA = { titulo: "", organizacao: "", categoria: "estagio", prazo_inscricao: "", link: "", status: "avaliar" };
+const VAZIA = { titulo: "", organizacao: "", categoria: "", prazo_inscricao: "", link: "", status: "avaliar" };
 const TOM_STATUS = { avaliar: "lilac", vou_me_inscrever: "butter", inscrita: "mint", participando: "sky", descartada: "" };
 
-function OportunidadeForm({ inicial, onSalvar, onCancelar }) {
+function OportunidadeForm({ categorias, inicial, onSalvar, onCancelar }) {
   const [form, setForm] = useState(
     inicial
       ? {
@@ -15,7 +16,7 @@ function OportunidadeForm({ inicial, onSalvar, onCancelar }) {
           prazo_inscricao: inicial.prazo_inscricao ?? "",
           link: inicial.link ?? "",
         }
-      : VAZIA
+      : { ...VAZIA, categoria: categorias[0]?.nome ?? "" }
   );
 
   function mudar(campo, valor) {
@@ -47,9 +48,12 @@ function OportunidadeForm({ inicial, onSalvar, onCancelar }) {
       </label>
       <label className="campo">
         <span>Tipo</span>
-        <select value={form.categoria} onChange={(e) => mudar("categoria", e.target.value)}>
-          {Object.entries(CATEGORIAS_OPORTUNIDADE).map(([valor, nome]) => (
-            <option key={valor} value={valor}>{nome}</option>
+        <select value={form.categoria} onChange={(e) => mudar("categoria", e.target.value)} required>
+          {!categorias.some((c) => c.nome === form.categoria) && form.categoria && (
+            <option value={form.categoria}>{form.categoria}</option>
+          )}
+          {categorias.map((c) => (
+            <option key={c.id} value={c.nome}>{c.nome}</option>
           ))}
         </select>
       </label>
@@ -81,11 +85,13 @@ function OportunidadeForm({ inicial, onSalvar, onCancelar }) {
   );
 }
 
-export default function Oportunidades({ oportunidades, onCriar, onEditar, onApagar }) {
+export default function Oportunidades({ oportunidades, categorias, categoriasApi, onCriar, onEditar, onApagar }) {
   const [modal, setModal] = useState(null); // null, "nova" ou a oportunidade sendo editada
   const [categoria, setCategoria] = useState(null);
   const [busca, setBusca] = useState("");
   const [mostrarDescartadas, setMostrarDescartadas] = useState(false);
+  const [editandoCategorias, setEditandoCategorias] = useState(false);
+  const lista = categorias.oportunidade;
 
   const visiveis = oportunidades
     .filter((o) => mostrarDescartadas || o.status !== "descartada")
@@ -115,11 +121,12 @@ export default function Oportunidades({ oportunidades, onCriar, onEditar, onApag
 
       <div className="chips" role="group" aria-label="Filtrar por tipo">
         <button className={`chip ${categoria === null ? "ativo" : ""}`} onClick={() => setCategoria(null)}>Todas</button>
-        {Object.entries(CATEGORIAS_OPORTUNIDADE).map(([valor, nome]) => (
-          <button key={valor} className={`chip ${categoria === valor ? "ativo" : ""}`} onClick={() => setCategoria(valor)}>
-            {nome}
+        {lista.map((c) => (
+          <button key={c.id} className={`chip ${categoria === c.nome ? "ativo" : ""}`} onClick={() => setCategoria(c.nome)}>
+            {c.nome}
           </button>
         ))}
+        <button className="link" onClick={() => setEditandoCategorias(true)}>Editar categorias</button>
       </div>
 
       {visiveis.length === 0 ? (
@@ -133,7 +140,7 @@ export default function Oportunidades({ oportunidades, onCriar, onEditar, onApag
             const dias = diasAte(o.prazo_inscricao);
             return (
               <article key={o.id} className={`card painel oportunidade ${o.status === "descartada" ? "feito" : ""}`}>
-                <span className="tag">{CATEGORIAS_OPORTUNIDADE[o.categoria]}</span>
+                <span className="tag">{o.categoria}</span>
                 <h3>{o.titulo}</h3>
                 {o.organizacao && <p className="vazio">{o.organizacao}</p>}
                 <p className={dias !== null && dias >= 0 && dias <= 7 ? "prazo urgente" : "prazo"}>
@@ -163,8 +170,13 @@ export default function Oportunidades({ oportunidades, onCriar, onEditar, onApag
           descricao="Preencha o que souber. Só o nome e o tipo são obrigatórios."
           onFechar={() => setModal(null)}
         >
-          <OportunidadeForm inicial={modal === "nova" ? null : modal} onSalvar={salvar} onCancelar={() => setModal(null)} />
+          <OportunidadeForm categorias={lista} inicial={modal === "nova" ? null : modal} onSalvar={salvar} onCancelar={() => setModal(null)} />
         </Modal>
+      )}
+
+      {editandoCategorias && (
+        <CategoriasModal titulo="Categorias de oportunidades" area="oportunidade" categorias={lista}
+          api={categoriasApi} onFechar={() => setEditandoCategorias(false)} />
       )}
     </div>
   );

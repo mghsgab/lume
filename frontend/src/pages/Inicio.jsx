@@ -40,11 +40,12 @@ export default function Inicio({ nome, frentes, atividades, oportunidades, irPar
     return ["avaliar", "vou_me_inscrever"].includes(o.status) && dias !== null && dias >= 0 && dias <= 14;
   });
 
-  const eventosPorDia = {};
-  for (const evento of agenda?.eventos ?? []) {
-    const dia = diaDoEvento(evento);
-    (eventosPorDia[dia] ??= []).push(evento);
-  }
+  // Mostra só o dia mais próximo que tem compromisso (hoje, se houver), no máximo 4
+  const eventos = agenda?.eventos ?? [];
+  const diaMostrado = eventos.length ? diaDoEvento(eventos[0]) : null;
+  const doDia = eventos.filter((e) => diaDoEvento(e) === diaMostrado);
+  const visiveis = doDia.slice(0, 4);
+  const restantes = eventos.length - visiveis.length;
 
   const resumo = [
     { valor: naSemana, rotulo: "para entregar em 7 dias", tom: "lilac", icone: "quadro" },
@@ -120,19 +121,25 @@ export default function Inicio({ nome, frentes, atividades, oportunidades, irPar
           {agenda?.conectado && !agenda.erro && agenda.eventos.length === 0 && (
             <p className="vazio">Nenhum compromisso nos próximos 7 dias.</p>
           )}
-          {Object.entries(eventosPorDia).slice(0, 4).map(([dia, eventos]) => (
-            <div key={dia} className="agenda-dia">
-              <h3>{nomeDoDia(dia)}</h3>
+          {visiveis.length > 0 && (
+            <div className="agenda-dia">
+              <h3>{nomeDoDia(diaMostrado)}</h3>
               <ul className="lista-eventos">
-                {eventos.map((e, i) => (
+                {visiveis.map((e, i) => (
                   <li key={i}>
+                    <span className={`bolinha ${e.frente ? `tom-${e.frente.cor}` : "evento"}`} />
                     <span className="hora">{e.dia_inteiro ? "Dia todo" : hora(e.inicio)}</span>
-                    <span>{e.titulo}</span>
+                    <span className="titulo-evento">{e.titulo}</span>
                   </li>
                 ))}
               </ul>
+              {restantes > 0 && (
+                <button className="link mais" onClick={() => irPara("agenda")}>
+                  + {restantes} {restantes === 1 ? "compromisso" : "compromissos"} nos próximos 7 dias
+                </button>
+              )}
             </div>
-          ))}
+          )}
         </section>
       </div>
 

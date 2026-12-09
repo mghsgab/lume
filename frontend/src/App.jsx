@@ -3,6 +3,9 @@ import { api } from "./api.js";
 import Icone from "./components/Icone.jsx";
 import Sparkle from "./components/Sparkle.jsx";
 import Agenda from "./pages/Agenda.jsx";
+import Assistente from "./pages/Assistente.jsx";
+import Biblioteca from "./pages/Biblioteca.jsx";
+import Desenvolvimento from "./pages/Desenvolvimento.jsx";
 import Frentes from "./pages/Frentes.jsx";
 import Inicio from "./pages/Inicio.jsx";
 import Oportunidades from "./pages/Oportunidades.jsx";
@@ -16,9 +19,6 @@ const PAGINAS = [
   { id: "agenda", nome: "Agenda" },
   { id: "frentes", nome: "Frentes" },
   { id: "oportunidades", nome: "Oportunidades" },
-];
-
-const EM_BREVE = [
   { id: "desenvolvimento", nome: "Desenvolvimento" },
   { id: "biblioteca", nome: "Biblioteca" },
   { id: "ia", nome: "Assistente IA" },
@@ -29,18 +29,28 @@ export default function App() {
   const [frentes, setFrentes] = useState([]);
   const [atividades, setAtividades] = useState([]);
   const [oportunidades, setOportunidades] = useState([]);
+  const [objetivos, setObjetivos] = useState([]);
+  const [materiais, setMateriais] = useState([]);
+  const [categorias, setCategorias] = useState({ oportunidade: [], material: [] });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
   async function recarregar() {
-    const [f, a, o] = await Promise.all([
+    const [f, a, o, ob, m, co, cm] = await Promise.all([
       api.frentes.listar(),
       api.atividades.listar(),
       api.oportunidades.listar(),
+      api.objetivos.listar(),
+      api.materiais.listar(),
+      api.categorias.listar("oportunidade"),
+      api.categorias.listar("material"),
     ]);
+    setCategorias({ oportunidade: co, material: cm });
     setFrentes(f);
     setAtividades(a);
     setOportunidades(o);
+    setObjetivos(ob);
+    setMateriais(m);
   }
 
   useEffect(() => {
@@ -62,7 +72,12 @@ export default function App() {
     }
   }
 
-  const dados = { frentes, atividades, oportunidades };
+  const dados = { frentes, atividades, oportunidades, objetivos, materiais, categorias };
+  const categoriasApi = {
+    onCriar: (d) => executar(() => api.categorias.criar(d)),
+    onEditar: (id, d) => executar(() => api.categorias.editar(id, d)),
+    onApagar: (id) => executar(() => api.categorias.apagar(id)),
+  };
   const crud = (recurso) => ({
     onCriar: (d) => executar(() => api[recurso].criar(d)),
     onEditar: (id, d) => executar(() => api[recurso].editar(id, d)),
@@ -90,18 +105,9 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="em-breve">
-          <p>Em breve</p>
-          {EM_BREVE.map((p) => (
-            <span key={p.id} className="item-nav desativado">
-              <Icone nome={p.id} />
-              {p.nome}
-            </span>
-          ))}
-        </div>
       </aside>
 
-      <main>
+      <main className={pagina === "ia" ? "main-chat" : ""}>
         {pagina !== "inicio" && <h1>{PAGINAS.find((p) => p.id === pagina).nome}</h1>}
 
         {erro && (
@@ -119,7 +125,12 @@ export default function App() {
             {pagina === "quadro" && <Quadro {...dados} {...crud("atividades")} />}
             {pagina === "agenda" && <Agenda {...dados} />}
             {pagina === "frentes" && <Frentes {...dados} {...crud("frentes")} />}
-            {pagina === "oportunidades" && <Oportunidades {...dados} {...crud("oportunidades")} />}
+            {pagina === "oportunidades" && <Oportunidades {...dados} {...crud("oportunidades")} categoriasApi={categoriasApi} />}
+            {pagina === "desenvolvimento" && (
+              <Desenvolvimento {...dados} objetivosApi={crud("objetivos")} materiaisApi={crud("materiais")} />
+            )}
+            {pagina === "biblioteca" && <Biblioteca {...dados} {...crud("materiais")} categoriasApi={categoriasApi} />}
+            {pagina === "ia" && <Assistente />}
           </>
         )}
       </main>

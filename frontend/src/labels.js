@@ -9,7 +9,10 @@ export const CATEGORIAS_FRENTE = {
   pessoal: "Pessoal",
 };
 
-export const CORES = ["lilac", "butter", "rose", "mint", "peach", "sky"];
+export const CORES = [
+  "lilac", "butter", "rose", "mint", "peach", "sky",
+  "coral", "sage", "aqua", "sand", "lime", "orchid",
+];
 
 export const COLUNAS = [
   { status: "a_fazer", titulo: "A fazer" },
@@ -18,17 +21,6 @@ export const COLUNAS = [
 ];
 
 export const PRIORIDADES = { alta: "Alta", media: "Média", baixa: "Baixa" };
-
-export const CATEGORIAS_OPORTUNIDADE = {
-  estagio: "Estágio",
-  bolsa: "Bolsa",
-  evento: "Evento",
-  curso: "Curso",
-  monitoria: "Monitoria",
-  extensao: "Extensão",
-  liga: "Liga",
-  outro: "Outro",
-};
 
 export const STATUS_OPORTUNIDADE = {
   avaliar: "Quero avaliar",
@@ -114,3 +106,7 @@ export function nomeDoDia(texto) {
 export function diaDoEvento(evento) {
   return evento.dia_inteiro ? evento.inicio : isoDia(paraData(evento.inicio));
 }
+
+export const STATUS_MATERIAL = { quero: "Quero ver", fazendo: "Em andamento", concluido: "Concluído" };
+
+export const STATUS_OBJETIVO = { ativo: "Ativo", pausado: "Pausado", concluido: "Concluído" };
