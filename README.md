@@ -182,5 +182,4 @@ O MVP é a base. O resto da visão fica para as próximas versões:
 - **Identidade visual:** juntei referências de apps e paletas e usei o Claude para transformar isso no nome LUME, nas cores, na tipografia e no símbolo, conferindo o contraste das cores.
 - **Estrutura das telas:** misturei uma proposta de telas do ChatGPT (menu lateral, resumo em números, calendário do mês, desenvolvimento e biblioteca) com a primeira versão feita no Claude (kanban, frentes e identidade).
 - **Assistente dentro do LUME:** eu queria estudar dentro da plataforma do jeito que estudo no ChatGPT e no NotebookLM, então o LUME tem um assistente com o Gemini, com conversas por matéria, diagnóstico inicial, plano de estudos e fontes anexadas.
-- **Código:** o Claude gerou a API, os testes e as telas. Usei o Claude Code no VS Code para montar o repositório, rodar os testes e conferir o app funcionando. Os commits fiz eu.
-- **O que aprendi revisando:** como o PATCH com `exclude_unset` deixa o kanban mover um cartão mandando só o status; como a chave estrangeira liga cada atividade à sua frente e cada material ao seu objetivo; como o Pydantic gera o 422; e como a agenda lê o link iCal do Google Calendar sem precisar de login.
+- **Código:** o Claude gerou a API, os testes e as telas. Usei o Claude Code no VS Code para montar o repositório, rodar os testes e conferir o app funcionando. 
